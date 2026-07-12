@@ -470,6 +470,9 @@ export function App() {
 
   // Off by default: a 12% grid over a white page washes it pink.
   const overlay = useLayoutOverlay({
+    // This site is a demo of the tool, so it is the one production build that
+    // has to run the overlay. Everywhere else `enabled` defaults to dev only.
+    enabled: true,
     visible: false,
     opacity: 0.08,
     panel: withPanel,
