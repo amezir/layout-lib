@@ -70,7 +70,7 @@ Every option of `<LayoutGrid />` is optional.
 |---|---|---|
 | `breakpoints` | mobile / tablet / desktop | One grid per breakpoint (see below). |
 | `visible` | `false` | Show the grid on load. |
-| `theme` | `"auto"` | Panel theme: `"dark"`, `"light"` or `"auto"` (follows the OS). |
+| `theme` | `"auto"` | Panel theme (see below). |
 | `palette` | `{}` | Override any panel colour (see below). |
 | `panel` | `true` | Mount the settings panel. |
 | `panelOpen` | `true` | Start with the panel unfolded. |
@@ -82,6 +82,7 @@ Every option of `<LayoutGrid />` is optional.
 | `persist` | `true` | Remember tweaks in `localStorage`. |
 | `storageKey` | `"layout-lib:overlay"` | Storage key. |
 | `zIndex` | `2147483000` | Above everything, by default. |
+| `container` | `document.body` | Where the shadow host is appended. |
 | `enabled` | dev only | Force the overlay on or off. |
 
 ## Your config, versioned
@@ -109,10 +110,20 @@ Tweaks made in the panel are remembered in the browser, but **the code wins**: e
 
 ## Theming the panel
 
-The panel ships in dark and light, and follows the OS by default. Point it at your own theme instead:
+Six built-in themes, plus `"auto"`, the default, which follows the operating system live.
+
+| `theme` | |
+|---|---|
+| `"auto"` | Follows `prefers-color-scheme`, and repaints when it changes. |
+| `"dark"` | The default dark panel. |
+| `"light"` | White panel, for light editors and light apps. |
+| `"midnight"` | Deep navy, the classic editor look. |
+| `"slate"` | Cool grey, less contrast than `dark`. |
+| `"solar"` | Warm paper, easy on the eyes over a light UI. |
+| `"mono"` | Pure black and white, no grey in between. |
 
 ```tsx
-<LayoutGrid theme="light" />
+<LayoutGrid theme="midnight" />
 ```
 
 Every colour can be replaced on top of the theme. Anything you leave out keeps the theme's value, and `accent` defaults to the grid colour:
@@ -166,16 +177,23 @@ The playground runs on the same grid as the overlay: if the cards do not land on
 
 The repo itself uses **pnpm** (workspaces + the `workspace:` protocol). That imposes nothing on your users: npm, yarn and pnpm all work to install the library.
 
-## Publishing
+## Releasing
 
-**Use `pnpm publish`, never `npm publish`.**
-
-`@layout-lib/react` depends on `@layout-lib/core` through `workspace:*`. `pnpm publish` rewrites that dependency to a real version (`"0.0.1"`) in the tarball. `npm publish` leaves it as is, and the install then breaks for every npm and yarn user, since neither knows that protocol.
+Publishing runs on GitHub Actions through npm trusted publishing (OIDC), so there is no `NPM_TOKEN` anywhere, and npm signs a provenance attestation tying each release to this repo and commit.
 
 ```bash
-pnpm build
-pnpm -r --filter "./packages/*" publish --access public
+npm pkg set version=0.2.0 --prefix packages/core
+npm pkg set version=0.2.0 --prefix packages/react
+git commit -am "Release 0.2.0" && git push
+gh workflow run publish.yml
 ```
+
+Bump both packages together: the wrapper depends on the exact version of the core. A published version can never be reused, even after `npm unpublish`.
+
+Two rules the workflow encodes, and that a manual publish gets wrong:
+
+- **pnpm packs, npm publishes.** Only pnpm rewrites `workspace:*` into a real version in the tarball. Publish with `npm publish` straight from the package and the tarball ships `workspace:*`, which breaks the install for every npm and yarn user. Only npm speaks OIDC.
+- **The core is published before the wrapper**, which depends on that exact version being on the registry already.
 
 ## Licence
 

@@ -46,6 +46,73 @@ export default function RootLayout({ children }) {
 }
 ```
 
+## Theming the panel
+
+Six built-in themes, plus `auto` (the default), which follows the operating system live: `dark`, `light`, `midnight`, `slate`, `solar`, `mono`.
+
+```tsx
+<LayoutGrid theme="midnight" />
+```
+
+Every colour can be replaced on top of the theme. Anything you leave out keeps the theme's value, and `accent` defaults to the grid colour:
+
+```tsx
+<LayoutGrid
+  theme="dark"
+  palette={{
+    bg: "#101828",
+    field: "#1d2939",
+    rail: "#344054",
+    line: "#1d2939",
+    text: "#f9fafb",
+    muted: "#98a2b3",
+    accent: "#7c5cff",
+  }}
+/>
+```
+
+## Options
+
+| Option | Default | Role |
+|---|---|---|
+| `breakpoints` | mobile / tablet / desktop | One grid per breakpoint. |
+| `visible` | `false` | Show the grid on load. |
+| `theme` | `"auto"` | Panel theme (see above). |
+| `palette` | `{}` | Override any panel colour. |
+| `panel` | `true` | Mount the settings panel. |
+| `panelOpen` | `true` | Start with the panel unfolded. |
+| `baseline` | `8` | Vertical rhythm in px, or `false`. |
+| `color` | `"#ff3b6b"` | Grid colour. |
+| `opacity` | `0.12` | Column opacity. |
+| `toggleKey` | `"g"` | Toggle key, with Ctrl + Shift. |
+| `panelKey` | `"p"` | Panel fold key, with Ctrl + Shift. |
+| `persist` | `true` | Remember tweaks in `localStorage`. |
+| `storageKey` | `"layout-lib:overlay"` | Storage key. |
+| `zIndex` | `2147483000` | Above everything, by default. |
+| `container` | `document.body` | Where the shadow host is appended. |
+| `enabled` | dev only | Force the overlay on or off. |
+
+## Your config, versioned
+
+Tune the grid with the mouse, hit "copy config", paste the result into your repo:
+
+```ts
+// layout.config.ts
+import type { Breakpoint } from "@layout-lib/core";
+
+export const breakpoints: Breakpoint[] = [
+  { name: "mobile",  minWidth: 0,    grid: { columns: 4,  gutter: 16, margin: 16, maxWidth: null } },
+  { name: "tablet",  minWidth: 768,  grid: { columns: 8,  gutter: 24, margin: 32, maxWidth: null } },
+  { name: "desktop", minWidth: 1280, grid: { columns: 12, gutter: 24, margin: 64, maxWidth: 1440 } },
+];
+```
+
+```tsx
+<LayoutGrid breakpoints={breakpoints} />
+```
+
+A breakpoint applies from its `minWidth` upwards, and `maxWidth: null` keeps the grid fluid. Panel tweaks are remembered in the browser, but the code wins: edit that file and the stored settings are dropped.
+
 ## Driving it from your code
 
 ```tsx
