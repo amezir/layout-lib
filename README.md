@@ -1,3 +1,5 @@
+<img src="docs/public/og.png" alt="layout-lib" width="100%" />
+
 # layout-lib
 
 A responsive design grid overlay for development that lives **in your repo**, not in a browser extension.
