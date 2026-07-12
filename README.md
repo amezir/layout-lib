@@ -165,36 +165,6 @@ The full API: `show`, `hide`, `toggle`, `togglePanel`, `update`, `updateActiveGr
 
 If no bundler defines `NODE_ENV`, the overlay stays dark. A missing grid beats a pink one served to your users. Pass `enabled` explicitly in that case.
 
-## Development
-
-```bash
-pnpm install
-pnpm build   # builds core + react
-pnpm dev     # runs the playground, which doubles as the docs site
-```
-
-The playground runs on the same grid as the overlay: if the cards do not land on the columns, that is a bug. `?panel=0` shows the bare grid.
-
-The repo itself uses **pnpm** (workspaces + the `workspace:` protocol). That imposes nothing on your users: npm, yarn and pnpm all work to install the library.
-
-## Releasing
-
-Publishing runs on GitHub Actions through npm trusted publishing (OIDC), so there is no `NPM_TOKEN` anywhere, and npm signs a provenance attestation tying each release to this repo and commit.
-
-```bash
-npm pkg set version=0.2.0 --prefix packages/core
-npm pkg set version=0.2.0 --prefix packages/react
-git commit -am "Release 0.2.0" && git push
-gh workflow run publish.yml
-```
-
-Bump both packages together: the wrapper depends on the exact version of the core. A published version can never be reused, even after `npm unpublish`.
-
-Two rules the workflow encodes, and that a manual publish gets wrong:
-
-- **pnpm packs, npm publishes.** Only pnpm rewrites `workspace:*` into a real version in the tarball. Publish with `npm publish` straight from the package and the tarball ships `workspace:*`, which breaks the install for every npm and yarn user. Only npm speaks OIDC.
-- **The core is published before the wrapper**, which depends on that exact version being on the registry already.
-
 ## Licence
 
 MIT. Created by [Amézir Messaoud](https://github.com/amezir).
