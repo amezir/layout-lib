@@ -3,7 +3,59 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>layout-lib · your design grid, always in front of you</title>
+
+    <title>layout-lib · Responsive design grid overlay for React, Next and Vite</title>
+    <meta
+      name="description"
+      content="A responsive design grid overlay that lives in your repo, not in a browser extension. Versioned config, your real breakpoints, and zero bytes in production. For React, Next.js and Vite."
+    />
+    <link rel="canonical" href="https://layout-lib.vercel.app/" />
+    <meta name="theme-color" content="#ff3b6b" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://layout-lib.vercel.app/" />
+    <meta property="og:site_name" content="layout-lib" />
+    <meta
+      property="og:title"
+      content="layout-lib · Your design grid, always in front of you"
+    />
+    <meta
+      property="og:description"
+      content="A responsive design grid overlay that lives in your repo, not in a browser extension. Versioned config, your real breakpoints, zero bytes in production."
+    />
+    <meta property="og:image" content="https://layout-lib.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="layout-lib · Your design grid, always in front of you"
+    />
+    <meta
+      name="twitter:description"
+      content="A responsive design grid overlay that lives in your repo, not in a browser extension. Zero bytes in production."
+    />
+    <meta name="twitter:image" content="https://layout-lib.vercel.app/og.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "layout-lib",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web",
+        "description": "A responsive design grid overlay for development that lives in your repo, not in a browser extension. For React, Next.js and Vite.",
+        "url": "https://layout-lib.vercel.app/",
+        "codeRepository": "https://github.com/amezir/layout-lib",
+        "license": "https://opensource.org/licenses/MIT",
+        "author": { "@type": "Person", "name": "Amézir Messaoud" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,6 +66,23 @@
   </head>
   <body>
     <div id="root"></div>
+
+    <!-- The page is client-rendered: crawlers without JS still get the pitch. -->
+    <noscript>
+      <h1>layout-lib: your design grid, always in front of you</h1>
+      <p>
+        A responsive design grid overlay that lives in your repo, not in a
+        browser extension. The config is versioned with your code, the overlay
+        follows your project's real breakpoints, and it leaves your production
+        bundle untouched.
+      </p>
+      <p>Install: <code>npm install -D @layout-lib/react</code></p>
+      <p>
+        <a href="https://github.com/amezir/layout-lib">Source on GitHub</a> ·
+        <a href="https://www.npmjs.com/package/@layout-lib/react">npm</a>
+      </p>
+    </noscript>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
