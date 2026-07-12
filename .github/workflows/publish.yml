@@ -40,8 +40,9 @@ jobs:
           pnpm --filter @layout-lib/react pack --pack-destination out
 
       # The core must land first: the wrapper depends on that exact version.
+      # The leading `./` is load-bearing: `out/x.tgz` is read as a GitHub spec.
       - name: Publish core
-        run: npm publish out/layout-lib-core-*.tgz
+        run: npm publish ./out/layout-lib-core-*.tgz
 
       - name: Publish react
-        run: npm publish out/layout-lib-react-*.tgz
+        run: npm publish ./out/layout-lib-react-*.tgz
