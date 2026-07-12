@@ -1,6 +1,6 @@
 {
   "name": "@layout-lib/react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Responsive layout grid overlay for React, Next.js and Vite.",
   "type": "module",
   "main": "./dist/index.cjs",
