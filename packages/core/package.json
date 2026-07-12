@@ -1,0 +1,47 @@
+{
+  "name": "@layout-lib/core",
+  "version": "0.0.1",
+  "description": "Framework-agnostic responsive layout grid overlay for development.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts --clean --minify",
+    "dev": "tsup src/index.ts --format esm,cjs --dts --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "grid",
+    "overlay",
+    "layout",
+    "responsive",
+    "design",
+    "debug"
+  ],
+  "license": "MIT",
+  "author": "Amézir Messaoud (https://github.com/amezir)",
+  "homepage": "https://github.com/amezir/layout-lib#readme",
+  "bugs": {
+    "url": "https://github.com/amezir/layout-lib/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amezir/layout-lib.git",
+    "directory": "packages/core"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

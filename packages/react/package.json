@@ -1,0 +1,57 @@
+{
+  "name": "@layout-lib/react",
+  "version": "0.0.1",
+  "description": "Responsive layout grid overlay for React, Next.js and Vite.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@layout-lib/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.1",
+    "react": "^19.0.0"
+  },
+  "keywords": [
+    "react",
+    "nextjs",
+    "grid",
+    "overlay",
+    "layout",
+    "responsive"
+  ],
+  "license": "MIT",
+  "author": "Amézir Messaoud (https://github.com/amezir)",
+  "homepage": "https://github.com/amezir/layout-lib#readme",
+  "bugs": {
+    "url": "https://github.com/amezir/layout-lib/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amezir/layout-lib.git",
+    "directory": "packages/react"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
