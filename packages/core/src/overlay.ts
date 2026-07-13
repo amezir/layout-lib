@@ -18,11 +18,11 @@ import type {
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
-/** Server-side and non-DOM environments get an inert overlay. */
 function createNoopOverlay(breakpoints: Breakpoint[]): LayoutOverlay {
   const state: OverlayState = {
     visible: false,
     panelOpen: defaultOptions.panelOpen,
+    panelShown: defaultOptions.panelShown,
     color: defaultOptions.color,
     opacity: defaultOptions.opacity,
     baseline: defaultOptions.baseline,
@@ -81,11 +81,10 @@ export function createOverlay(options: OverlayOptions = {}): LayoutOverlay {
   const state: OverlayState = {
     visible: fresh?.visible ?? opts.visible,
     panelOpen: fresh?.panelOpen ?? opts.panelOpen,
+    panelShown: fresh?.panelShown ?? opts.panelShown,
     color: fresh?.color ?? opts.color,
     opacity: fresh?.opacity ?? opts.opacity,
     baseline: fresh?.baseline ?? opts.baseline,
-    // Never restored from storage: the panel has no control for them, so they
-    // are config, not tweaks. A stored value would outrank the prop for good.
     theme: opts.theme,
     palette: opts.palette,
     breakpoints: fresh?.breakpoints ?? clone(source),
@@ -166,8 +165,6 @@ export function createOverlay(options: OverlayOptions = {}): LayoutOverlay {
     });
   };
 
-  // `code` is keyboard-layout independent (AZERTY, QWERTZ…), `key` covers
-  // bindings that aren't plain letters.
   const matches = (event: KeyboardEvent, binding: string) => {
     const key = binding.toLowerCase();
     return (
@@ -192,7 +189,7 @@ export function createOverlay(options: OverlayOptions = {}): LayoutOverlay {
     show: () => api.update({ visible: true }),
     hide: () => api.update({ visible: false }),
     toggle: () => api.update({ visible: !state.visible }),
-    togglePanel: () => api.update({ panelOpen: !state.panelOpen }),
+    togglePanel: () => api.update({ panelShown: !state.panelShown }),
 
     update(patch) {
       Object.assign(state, patch);
@@ -248,7 +245,6 @@ export function createOverlay(options: OverlayOptions = {}): LayoutOverlay {
       })
     : null;
 
-  // In "auto" mode the panel follows the OS, and must repaint when it changes.
   const scheme = window.matchMedia?.("(prefers-color-scheme: light)");
   const onScheme = () => {
     if (state.theme === "auto") render();

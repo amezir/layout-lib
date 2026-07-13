@@ -22,7 +22,6 @@
   color-scheme: light;
 }
 
-/* Mirrors the overlay's default breakpoints, so page and grid agree. */
 @media (min-width: 768px) {
   :root { --columns: 8; --gutter: 24px; --margin: 32px; }
 }
@@ -42,7 +41,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* The background is the grid itself, on the page's own columns. */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -56,7 +54,7 @@ body {
   display: grid;
   grid-template-columns: repeat(var(--columns), 1fr);
   column-gap: var(--gutter);
-  /* The columns only survive in the side margins; the middle stays clean. */
+
   -webkit-mask-image: linear-gradient(90deg, #000, transparent 26%, transparent 74%, #000);
   mask-image: linear-gradient(90deg, #000, transparent 26%, transparent 74%, #000);
 }
@@ -64,8 +62,7 @@ body {
   background: var(--col);
   border-inline: 1px solid var(--col-line);
 }
-/* Both grids render 12 columns; the extras are hidden, since the count lives in
-   a media query. Left visible they wrap onto a second row. */
+
 @media (max-width: 767px) {
   .backdrop-grid span:nth-child(n + 5),
   .loader-grid span:nth-child(n + 5) { display: none; }
@@ -120,7 +117,6 @@ body {
 :root[data-theme="dark"] .note { color: #aab0b8; }
 
 @media (max-width: 767px) {
-  /* Declared after the dark block: at equal specificity, the last one wins. */
   :root { --col: rgba(10, 10, 11, 0.05); --col-line: rgba(10, 10, 11, 0.16); }
   :root[data-theme="dark"] {
     --col: rgba(255, 255, 255, 0.05);
@@ -132,7 +128,6 @@ body {
   }
 }
 
-/* Loader */
 .loader {
   position: fixed;
   inset: 0;
@@ -140,16 +135,14 @@ body {
   display: grid;
   place-items: center;
   background: var(--bg);
-  /* Clears fast: a slow fade here overlaps the reveal below and both look faint. */
+
   transition: opacity 0.35s ease;
 }
 .loader.done { opacity: 0; pointer-events: none; }
 
-/* Scroll is locked on both, since either can own it depending on the browser. */
 :root[data-loading],
 :root[data-loading] body { overflow: hidden; }
 
-/* Edge to edge: no centre fade here, unlike the page backdrop. */
 .loader-grid {
   position: absolute;
   inset: 0;
@@ -209,7 +202,6 @@ body {
   .loader-name { animation: none; opacity: 1; transform: none; }
 }
 
-/* On-load reveal, staggered. Driven by [data-ready] once the loader is gone. */
 @keyframes reveal {
   from { opacity: 0; transform: translateY(20px); filter: blur(6px); }
   to { opacity: 1; transform: none; filter: none; }
@@ -242,7 +234,6 @@ h1,
 :root[data-ready] .stage  { animation-delay: 340ms; }
 :root[data-ready] .strip  { animation-delay: 420ms; }
 
-/* No reveal, so the content has to start visible. */
 @media (prefers-reduced-motion: reduce) {
   .topbar, .badge, h1, .lead, .cta, .tabs, .stage, .strip { opacity: 1; }
   :root[data-ready] .topbar,
@@ -255,7 +246,6 @@ h1,
   :root[data-ready] .strip { animation: none; }
 }
 
-/* Top bar */
 .actions {
   display: flex;
   align-items: center;
@@ -318,7 +308,6 @@ h1,
   .links { display: none; }
 }
 
-/* Pills */
 .pill {
   display: inline-flex;
   align-items: center;
@@ -350,7 +339,7 @@ h1,
   box-shadow: 0 6px 20px rgb(10 10 11 / 0.06);
 }
 .pill.light:hover { border-color: var(--muted); }
-/* The dark pill's key caps are white, which is invisible on a light surface. */
+
 .pill.light .keys {
   border-left-color: var(--line);
   color: var(--muted);
@@ -381,8 +370,7 @@ h1,
   font-family: var(--mono);
   font-size: 10px;
 }
-/* Scoped to `.pill.dark`: in dark theme that pill flips to white, but the light
-   pill stays dark, so black text on it would vanish. */
+
 :root[data-theme="dark"] .pill.dark .keys {
   border-left-color: rgb(10 11 13 / 0.15);
   color: rgb(10 11 13 / 0.45);
@@ -395,7 +383,6 @@ h1,
   .pill .keys { display: none; }
 }
 
-/* Hero */
 .hero {
   padding: 36px var(--margin) 64px;
   text-align: center;
@@ -410,8 +397,7 @@ h1,
 
 h1 {
   margin: 0 auto;
-  /* Bricolage runs wider than most grotesques: without room to breathe the
-     first line breaks and the headline spills onto three lines. */
+
   max-width: 26ch;
   font-size: clamp(32px, 4.6vw, 56px);
   font-weight: 700;
@@ -421,8 +407,7 @@ h1 {
 h1 em {
   font-family: var(--serif);
   font-style: italic;
-  /* Fraunces italic is only loaded at 400: asking for more would synthesise a
-     fake bold, which smears at this size. */
+
   font-weight: 400;
   letter-spacing: -0.01em;
 }
@@ -443,7 +428,6 @@ h1 em {
   flex-wrap: wrap;
 }
 
-/* Segmented tabs */
 .tabs {
   display: inline-flex;
   gap: 4px;
@@ -472,8 +456,6 @@ h1 em {
   box-shadow: 0 4px 12px rgb(10 10 11 / 0.16);
 }
 
-/* Showcase frame */
-/* The frame keeps its real pixel width and is scaled to fit the stage. */
 .stage { position: relative; }
 .frame {
   position: absolute;
@@ -569,7 +551,6 @@ h1 em {
 }
 @keyframes pulse { 50% { opacity: 0.3; } }
 
-/* Logo strip */
 .strip {
   display: flex;
   align-items: center;
@@ -585,8 +566,6 @@ h1 em {
   line-height: 1.35;
 }
 .marquee {
-  /* A flex item won't shrink below its content unless min-width is released;
-     without this the strip pushes the whole page sideways on a phone. */
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -609,8 +588,7 @@ h1 em {
   padding: 0;
   list-style: none;
 }
-/* Spacing lives on the items, not in `gap`: each copy then measures exactly the
-   same width, margins included, so the shift lands on an identical frame. */
+
 .seq li {
   display: flex;
   align-items: center;
@@ -634,8 +612,6 @@ h1 em {
   .track { animation: none; }
 }
 
-/* Two columns on wide screens: a single column left the code capped at 92ch,
-   with a vast hole to its right. */
 .docs {
   display: grid;
   grid-template-columns: repeat(var(--columns), 1fr);
@@ -672,7 +648,7 @@ h1 em {
 }
 .block p { margin: 0; color: var(--muted); }
 .block-body > * + * { margin-top: 16px; }
-/* A note, not a second code block: without its own fill it reads as overflow. */
+
 .block .note {
   padding: 12px 16px;
   border: 0;
@@ -683,7 +659,6 @@ h1 em {
   font-size: 14px;
 }
 
-/* Install block */
 .install { margin-bottom: 28px; }
 .tabs.mini {
   display: inline-flex;
@@ -729,7 +704,6 @@ h1 em {
 }
 .copy:hover { background: #f3f5f7; color: var(--ink); }
 
-/* Panel themes */
 .themes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
@@ -781,7 +755,6 @@ h1 em {
 }
 .swatch.on .swatch-name { color: var(--ink); }
 
-/* A dead replica of the panel, to judge a theme without lighting up the grid. */
 .mock-stage {
   display: flex;
   justify-content: center;
@@ -790,6 +763,56 @@ h1 em {
   border-radius: 12px;
   background: var(--surface);
 }
+.mock-stage.editing {
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.custom {
+  display: grid;
+  gap: 8px;
+  width: 260px;
+}
+.custom-row {
+  display: grid;
+  grid-template-columns: 60px 32px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+.custom-key { color: var(--muted); }
+.custom-row input[type="color"] {
+  width: 32px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+.custom-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+.custom-row input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: 4px;
+}
+.custom-row output { color: var(--ink); }
+.custom-reset {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+.custom-reset:hover { color: var(--ink); border-color: var(--muted); }
 .mock {
   width: 232px;
   box-sizing: border-box;
@@ -857,7 +880,6 @@ h1 em {
   font-size: 10px;
 }
 
-/* Shortcuts table */
 .keys-row { grid-template-columns: 190px 1fr; align-items: center; }
 .keys-row kbd {
   padding: 3px 8px;
@@ -871,7 +893,6 @@ h1 em {
   font-size: 11px;
 }
 
-/* Code */
 .code {
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -880,12 +901,17 @@ h1 em {
   box-shadow: 0 8px 24px rgb(10 10 11 / 0.04);
 }
 .code-tab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding: 9px 16px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-family: var(--mono);
   font-size: 12px;
 }
+.code-tab .copy { padding: 5px 12px; }
 .code pre { margin: 0; padding: 18px 20px; overflow-x: auto; }
 .code code {
   font-family: var(--mono);
@@ -895,7 +921,6 @@ h1 em {
   white-space: pre;
 }
 
-/* Options */
 .table {
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -1011,7 +1036,6 @@ footer code { font-family: var(--mono); font-size: 12px; }
 @media (max-width: 767px) {
   .tr { grid-template-columns: 1fr auto; gap: 4px 12px; }
   .role { grid-column: 1 / -1; }
-  /* `stretch`, not `flex-start`: a flex-start item is sized by its content and
-     the logo list would drag the page sideways. */
+
   .strip { flex-direction: column; align-items: stretch; gap: 16px; }
 }

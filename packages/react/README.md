@@ -24,7 +24,7 @@ export function App() {
 ```
 
 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> shows or hides the grid.
-<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> folds the settings panel.
+<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> hides the settings panel outright, or brings it back. The panel's own button just folds it.
 
 ## Next.js (App Router)
 
@@ -48,7 +48,7 @@ export default function RootLayout({ children }) {
 
 ## Theming the panel
 
-Six built-in themes, plus `auto` (the default), which follows the operating system live: `dark`, `light`, `midnight`, `slate`, `solar`, `mono`.
+Ten built-in themes, plus `auto` (the default), which follows the operating system live: `dark`, `light`, `midnight`, `slate`, `solar`, `mono`, `blue`, `pink`, `red`, `green`.
 
 ```tsx
 <LayoutGrid theme="midnight" />
@@ -81,11 +81,12 @@ Every colour can be replaced on top of the theme. Anything you leave out keeps t
 | `palette` | `{}` | Override any panel colour. |
 | `panel` | `true` | Mount the settings panel. |
 | `panelOpen` | `true` | Start with the panel unfolded. |
+| `panelShown` | `true` | Start with the panel on screen. |
 | `baseline` | `8` | Vertical rhythm in px, or `false`. |
 | `color` | `"#ff3b6b"` | Grid colour. |
 | `opacity` | `0.12` | Column opacity. |
 | `toggleKey` | `"g"` | Toggle key, with Ctrl + Shift. |
-| `panelKey` | `"p"` | Panel fold key, with Ctrl + Shift. |
+| `panelKey` | `"p"` | Panel hide key, with Ctrl + Shift. |
 | `persist` | `true` | Remember tweaks in `localStorage`. |
 | `storageKey` | `"layout-lib:overlay"` | Storage key. |
 | `zIndex` | `2147483000` | Above everything, by default. |

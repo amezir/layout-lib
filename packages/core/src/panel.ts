@@ -2,13 +2,13 @@ import type { LayoutOverlay } from "./types";
 
 export type PanelApi = LayoutOverlay & { reset(): void };
 
-const template = /* html */ `
+const template =  `
   <div class="panel">
     <div class="head">
       <span class="dot"></span>
       <span class="bp"></span>
       <span class="vw"></span>
-      <button id="fold" class="fold" type="button" title="ctrl + shift + P"></button>
+      <button id="fold" class="fold" type="button" title="fold"></button>
     </div>
 
     <div class="row">
@@ -53,7 +53,7 @@ const template = /* html */ `
     </div>
     <div class="hint">
       <span><b>ctrl + shift + G</b> grid</span>
-      <span><b>ctrl + shift + P</b> panel</span>
+      <span><b>ctrl + shift + P</b> hide panel</span>
     </div>
   </div>
 `;
@@ -101,6 +101,7 @@ export function createPanel(
     const bp = api.getActiveBreakpoint();
     const { columns, gutter, margin, maxWidth } = bp.grid;
 
+    panel.classList.toggle("gone", !state.panelShown);
     panel.classList.toggle("folded", !state.panelOpen);
     foldButton.textContent = state.panelOpen ? "–" : "+";
 
@@ -163,7 +164,7 @@ export function createPanel(
     [inputs.color, "input", onColor],
     [copyButton, "click", onCopy as EventListener],
     [resetButton, "click", () => api.reset()],
-    [foldButton, "click", () => api.togglePanel()],
+    [foldButton, "click", () => api.update({ panelOpen: !api.getState().panelOpen })],
   ];
   for (const [element, type, listener] of listeners) {
     element.addEventListener(type, listener);
@@ -173,7 +174,7 @@ export function createPanel(
   let origin: { x: number; y: number; left: number; top: number } | null = null;
 
   const onPointerDown = (event: PointerEvent) => {
-    if (event.target === foldButton) return; // let the click through
+    if (event.target === foldButton) return;
     const rect = panel.getBoundingClientRect();
     origin = { x: event.clientX, y: event.clientY, left: rect.left, top: rect.top };
     head.setPointerCapture(event.pointerId);
@@ -182,8 +183,6 @@ export function createPanel(
     if (!origin) return;
     const left = origin.left + event.clientX - origin.x;
     const top = origin.top + event.clientY - origin.y;
-    // Both anchors must be released: keeping `bottom` set alongside `top` would
-    // stretch the panel instead of moving it.
     panel.style.right = "auto";
     panel.style.bottom = "auto";
     panel.style.left = `${Math.max(0, Math.min(left, window.innerWidth - panel.offsetWidth))}px`;

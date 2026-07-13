@@ -62,6 +62,42 @@ export const palettes: Record<
     text: "#ffffff",
     muted: "#8f8f8f",
   },
+  /** Deep azure, brighter than `midnight`. */
+  blue: {
+    bg: "#08203f",
+    field: "#103057",
+    rail: "#1e4a80",
+    line: "#14396a",
+    text: "#e4eeff",
+    muted: "#8fb2dd",
+  },
+  /** Plum, in the family of the default grid colour. */
+  pink: {
+    bg: "#2a0d1c",
+    field: "#3d1429",
+    rail: "#66223f",
+    line: "#4a1930",
+    text: "#ffe7f0",
+    muted: "#d597b0",
+  },
+  /** Deep garnet, for a panel that has to be seen. */
+  red: {
+    bg: "#2a0f10",
+    field: "#3d1618",
+    rail: "#6b2427",
+    line: "#4d1c1e",
+    text: "#ffe8e6",
+    muted: "#d99a95",
+  },
+  /** Forest, the calmest of the four. */
+  green: {
+    bg: "#08211a",
+    field: "#103127",
+    rail: "#1d5442",
+    line: "#164033",
+    text: "#e2f7ee",
+    muted: "#8fc2ac",
+  },
 };
 
 /** Resolves `"auto"` against the OS setting; the rest map to themselves. */
@@ -104,6 +140,7 @@ export const defaultOptions: Required<
   panelKey: "p",
   panel: true,
   panelOpen: true,
+  panelShown: true,
   visible: false,
   persist: true,
   storageKey: "layout-lib:overlay",

@@ -33,8 +33,6 @@ export function useLayoutOverlay({
 }: LayoutGridProps = {}): LayoutOverlay | null {
   const [overlay, setOverlay] = useState<LayoutOverlay | null>(null);
 
-  // `options` is a fresh object on every render, so the effect keys off its
-  // serialized value: re-running only when the config actually changed.
   const key = JSON.stringify(options);
 
   useEffect(() => {
@@ -43,8 +41,6 @@ export function useLayoutOverlay({
     let instance: LayoutOverlay | null = null;
     let cancelled = false;
 
-    // Dynamic so bundlers keep the overlay out of the main chunk: a production
-    // build emits it as a lazy chunk that is never fetched.
     void import("@layout-lib/core").then(({ createOverlay }) => {
       if (cancelled) return;
       instance = createOverlay({
@@ -70,9 +66,6 @@ export function LayoutGrid(props: LayoutGridProps): null {
   return null;
 }
 
-// Values are deliberately not re-exported: a static re-export would pull the
-// core back into the main chunk and undo the lazy import above. Import
-// `defaultBreakpoints` from "@layout-lib/core" directly if you need it.
 export type {
   Breakpoint,
   GridConfig,

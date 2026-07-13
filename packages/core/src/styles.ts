@@ -1,4 +1,4 @@
-export const overlayStyles = /* css */ `
+export const overlayStyles =  `
   :host { all: initial; }
 
   .root {
@@ -36,8 +36,6 @@ export const overlayStyles = /* css */ `
   }
   .baseline[hidden] { display: none; }
 
-  /* Panel */
-  /* Bottom-right by default: site headers live at the top. */
   .panel {
     position: fixed;
     bottom: 16px;
@@ -66,6 +64,8 @@ export const overlayStyles = /* css */ `
     margin-bottom: 10px;
   }
   .head:active { cursor: grabbing; }
+
+  .panel.gone { display: none; }
 
   .panel.folded { width: auto; padding-bottom: 10px; }
   .panel.folded .head { margin-bottom: 0; }

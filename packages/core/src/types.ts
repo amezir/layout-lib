@@ -22,7 +22,11 @@ export type PanelTheme =
   | "midnight"
   | "slate"
   | "solar"
-  | "mono";
+  | "mono"
+  | "blue"
+  | "pink"
+  | "red"
+  | "green";
 
 /** Every colour of the settings panel. Missing keys fall back to the theme. */
 export interface PanelPalette {
@@ -53,12 +57,14 @@ export interface OverlayOptions {
   zIndex?: number;
   /** Key that toggles the overlay, pressed with Ctrl+Shift. */
   toggleKey?: string;
-  /** Key that folds the settings panel, pressed with Ctrl+Shift. */
+  /** Key that hides or brings back the settings panel, pressed with Ctrl+Shift. */
   panelKey?: string;
   /** Render the floating settings panel at all. */
   panel?: boolean;
   /** Start with the panel unfolded. */
   panelOpen?: boolean;
+  /** Start with the panel on screen. */
+  panelShown?: boolean;
   visible?: boolean;
   /** Persist tweaks across reloads. */
   persist?: boolean;
@@ -69,8 +75,10 @@ export interface OverlayOptions {
 /** The parts of the overlay a user can tweak at runtime. */
 export interface OverlayState {
   visible: boolean;
-  /** Folded panels shrink to a draggable handle; they are never unmounted. */
+  /** Folded panels shrink to their head bar; they are never unmounted. */
   panelOpen: boolean;
+  /** A hidden panel leaves nothing on screen, not even the head bar. */
+  panelShown: boolean;
   color: string;
   opacity: number;
   baseline: number | false;
@@ -83,7 +91,7 @@ export interface LayoutOverlay {
   show(): void;
   hide(): void;
   toggle(): void;
-  /** Fold the settings panel down to its handle, or unfold it. */
+  /** Hide the settings panel, or bring it back. */
   togglePanel(): void;
   update(patch: Partial<OverlayState>): void;
   /** Patch the grid of the breakpoint currently matching the viewport. */

@@ -1,12 +1,47 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { defaultBreakpoints, palettes } from "@layout-lib/core";
-import { useLayoutOverlay, type PanelTheme } from "@layout-lib/react";
+import {
+  useLayoutOverlay,
+  type PanelPalette,
+  type PanelTheme,
+} from "@layout-lib/react";
 import { githubPath, logos } from "./logos";
 
-function Code({ file, children }: { file?: string; children: string }) {
+function useCopy() {
+  const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
+
+  return { copied, failed, copy };
+}
+
+function Code({
+  file,
+  action,
+  children,
+}: {
+  file?: string;
+  action?: React.ReactNode;
+  children: string;
+}) {
   return (
     <div className="code">
-      {file && <div className="code-tab">{file}</div>}
+      {(file || action) && (
+        <div className="code-tab">
+          <span>{file}</span>
+          {action}
+        </div>
+      )}
       <pre>
         <code>{children}</code>
       </pre>
@@ -14,11 +49,6 @@ function Code({ file, children }: { file?: string; children: string }) {
   );
 }
 
-/**
- * Two copies aren't enough: if one is narrower than the viewport, shifting by a
- * copy leaves a hole. Measure a copy, render as many as it takes to cover the
- * track plus one spare, and shift by exactly one copy's width.
- */
 function Marquee() {
   const wrap = useRef<HTMLDivElement>(null);
   const [copies, setCopies] = useState(2);
@@ -50,7 +80,6 @@ function Marquee() {
         style={
           {
             "--shift": `-${shift}px`,
-            // Constant speed whatever the number of copies: 55px per second.
             "--duration": `${shift / 55}s`,
           } as React.CSSProperties
         }
@@ -72,7 +101,6 @@ function Marquee() {
   );
 }
 
-/** Frame widths only; the grids themselves come from the library. */
 const previews = [
   { label: "Mobile", width: 390 },
   { label: "Tablet", width: 720 },
@@ -81,7 +109,6 @@ const previews = [
 
 const FRAME_HEIGHT = 420;
 
-/** Replays the breakpoint switch inside a frame, without resizing the window. */
 function Showcase() {
   const [tab, setTab] = useState(2);
   const bp = defaultBreakpoints[tab]!;
@@ -91,8 +118,6 @@ function Showcase() {
   const stage = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
 
-  // A desktop grid does not fit a phone: 12 columns need 392px of margins and
-  // gutters alone, so squeezing it gives zero-width columns. Scale it instead.
   useLayoutEffect(() => {
     const element = stage.current;
     if (!element) return;
@@ -174,10 +199,23 @@ function Showcase() {
 
 const GRID_COLOUR = "#ff3b6b";
 
-/**
- * Held until the web fonts are in. Without it the first paint lands in the
- * system font and the whole page jumps once Bricolage arrives.
- */
+type ThemePick = PanelTheme | "custom";
+
+const paletteKeys = [
+  "bg",
+  "field",
+  "rail",
+  "line",
+  "text",
+  "muted",
+  "accent",
+] as const;
+
+const blankCustom = (): PanelPalette => ({
+  ...palettes.dark,
+  accent: GRID_COLOUR,
+});
+
 function Loader() {
   const [done, setDone] = useState(false);
   const [gone, setGone] = useState(false);
@@ -185,22 +223,20 @@ function Loader() {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.loading = "";
-    // Browsers restore the scroll position on reload: the page must not sit
-    // halfway down while the loader covers it.
+
     window.scrollTo(0, 0);
 
     const fonts = document.fonts.ready;
-    // A flash of loader is worse than no loader: keep it up for a beat.
+
     const floor = new Promise((resolve) => window.setTimeout(resolve, 900));
     void Promise.all([fonts, floor]).then(() => {
       setDone(true);
       delete root.dataset.loading;
       root.dataset.ready = "";
-      // Unmounted only once the columns have finished retracting.
+
       window.setTimeout(() => setGone(true), 800);
     });
 
-    // A failed font load must not leave the page locked for good.
     return () => {
       delete root.dataset.loading;
     };
@@ -215,7 +251,6 @@ function Loader() {
           <span
             key={i}
             style={{
-              // Columns rise left to right, and retract right to left.
               "--in": `${i * 60}ms`,
               "--out": `${(11 - i) * 45}ms`,
             } as React.CSSProperties}
@@ -223,7 +258,6 @@ function Loader() {
         ))}
       </div>
 
-      {/* A div, not an h1: the reveal rules target every h1 on the page. */}
       <div className="loader-name">
         layout<em>-lib</em>
       </div>
@@ -231,7 +265,6 @@ function Loader() {
   );
 }
 
-/** Resolves "auto" the way the library does, and repaints when the OS flips. */
 function useResolvedTheme(theme: PanelTheme): Exclude<PanelTheme, "auto"> {
   const [osLight, setOsLight] = useState(
     () => window.matchMedia?.("(prefers-color-scheme: light)").matches ?? false,
@@ -249,9 +282,15 @@ function useResolvedTheme(theme: PanelTheme): Exclude<PanelTheme, "auto"> {
   return osLight ? "light" : "dark";
 }
 
-/** A dead replica of the panel, so a theme can be judged with the grid off. */
-function MockPanel({ theme }: { theme: PanelTheme }) {
-  const palette = palettes[useResolvedTheme(theme)];
+function MockPanel({
+  theme,
+  custom,
+}: {
+  theme: PanelTheme;
+  custom?: PanelPalette;
+}) {
+  const base = palettes[useResolvedTheme(theme)];
+  const palette = custom ?? { ...base, accent: GRID_COLOUR };
 
   const rows = [
     ["columns", "12", 0.55],
@@ -273,7 +312,7 @@ function MockPanel({ theme }: { theme: PanelTheme }) {
       aria-hidden
     >
       <div className="mock-head">
-        <span className="mock-dot" style={{ background: GRID_COLOUR }} />
+        <span className="mock-dot" style={{ background: palette.accent }} />
         <strong>desktop</strong>
         <span style={{ color: palette.muted }}>1440px</span>
         <span
@@ -290,7 +329,7 @@ function MockPanel({ theme }: { theme: PanelTheme }) {
           <span className="mock-rail" style={{ background: palette.rail }}>
             <span
               className="mock-thumb"
-              style={{ background: GRID_COLOUR, left: `${at * 100}%` }}
+              style={{ background: palette.accent, left: `${at * 100}%` }}
             />
           </span>
           <output>{value}</output>
@@ -299,7 +338,7 @@ function MockPanel({ theme }: { theme: PanelTheme }) {
 
       <div className="mock-row">
         <span style={{ color: palette.muted }}>colour</span>
-        <span className="mock-colour" style={{ background: GRID_COLOUR }} />
+        <span className="mock-colour" style={{ background: palette.accent }} />
         <output />
       </div>
 
@@ -316,22 +355,23 @@ function MockPanel({ theme }: { theme: PanelTheme }) {
           <b style={{ color: palette.text }}>ctrl + shift + G</b> grid
         </span>
         <span>
-          <b style={{ color: palette.text }}>ctrl + shift + P</b> panel
+          <b style={{ color: palette.text }}>ctrl + shift + P</b> hide panel
         </span>
       </div>
     </div>
   );
 }
 
-/** Each card paints itself from the palette the library actually ships. */
 function ThemeCards({
   value,
   onPick,
+  custom,
 }: {
-  value: PanelTheme;
-  onPick: (theme: PanelTheme) => void;
+  value: ThemePick;
+  onPick: (theme: ThemePick) => void;
+  custom: PanelPalette;
 }) {
-  const themes: PanelTheme[] = [
+  const themes: ThemePick[] = [
     "auto",
     "dark",
     "light",
@@ -339,13 +379,23 @@ function ThemeCards({
     "slate",
     "solar",
     "mono",
+    "blue",
+    "pink",
+    "red",
+    "green",
+    "custom",
   ];
 
   return (
     <div className="themes">
       {themes.map((name) => {
-        // "auto" has no palette of its own; show the dark one as a stand-in.
-        const palette = palettes[name === "auto" ? "dark" : name];
+        const palette =
+          name === "custom"
+            ? custom
+            : {
+                ...palettes[name === "auto" ? "dark" : name],
+                accent: GRID_COLOUR,
+              };
 
         return (
           <button
@@ -358,7 +408,10 @@ function ThemeCards({
               className="swatch-preview"
               style={{ background: palette.bg, borderColor: palette.line }}
             >
-              <span className="swatch-dot" />
+              <span
+                className="swatch-dot"
+                style={{ background: palette.accent }}
+              />
               <span className="swatch-bar" style={{ background: palette.text }} />
               <span className="swatch-bar" style={{ background: palette.rail }} />
               <span
@@ -370,6 +423,35 @@ function ThemeCards({
           </button>
         );
       })}
+    </div>
+  );
+}
+
+function CustomPalette({
+  value,
+  onChange,
+  onReset,
+}: {
+  value: PanelPalette;
+  onChange: (patch: Partial<PanelPalette>) => void;
+  onReset: () => void;
+}) {
+  return (
+    <div className="custom">
+      {paletteKeys.map((key) => (
+        <label className="custom-row" key={key}>
+          <span className="custom-key">{key}</span>
+          <input
+            type="color"
+            value={value[key]}
+            onChange={(event) => onChange({ [key]: event.target.value })}
+          />
+          <output>{value[key]}</output>
+        </label>
+      ))}
+      <button className="custom-reset" onClick={onReset}>
+        reset
+      </button>
     </div>
   );
 }
@@ -386,15 +468,13 @@ export function App() {
   return (
     <>
       <LayoutGrid />
-      {/* your app */}
+      {}
     </>
   );
 }`;
 
 const next = `import { LayoutGrid } from "@layout-lib/react";
 
-// No "use client" to write: the component already ships it,
-// so a server component can render it as is.
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
@@ -430,55 +510,69 @@ export const breakpoints: Breakpoint[] = [
 const options = [
   ["breakpoints", "mobile/tablet/desktop", "one grid per breakpoint"],
   ["visible", "false", "show the grid on load"],
-  ["theme", '"auto"', "panel theme: dark, light or auto"],
+  [
+    "theme",
+    '"auto"',
+    "panel theme: auto, dark, light, midnight, slate, solar, mono, blue, pink, red, green",
+  ],
   ["palette", "{}", "override any panel colour"],
   ["panel", "true", "mount the settings panel"],
   ["panelOpen", "true", "start with the panel unfolded"],
+  ["panelShown", "true", "start with the panel on screen"],
   ["baseline", "8", "vertical rhythm in px, or false"],
   ["color", '"#ff3b6b"', "grid colour"],
   ["opacity", "0.12", "column opacity"],
   ["toggleKey", '"g"', "toggle key (with Ctrl+Shift)"],
-  ["panelKey", '"p"', "panel fold key"],
+  ["panelKey", '"p"', "panel hide key"],
   ["persist", "true", "remember tweaks (localStorage)"],
   ["enabled", "dev only", "force it on or off"],
 ] as const;
 
 export function App() {
-  // ?panel=0 → the bare grid, without the settings panel.
   const withPanel =
     new URLSearchParams(window.location.search).get("panel") !== "0";
 
   const [visible, setVisible] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [copyFailed, setCopyFailed] = useState(false);
+  const cmdCopy = useCopy();
+  const paletteCopy = useCopy();
   const [pm, setPm] = useState(0);
   const command = managers[pm]!.cmd;
 
   const [theme, setTheme] = useState<"light" | "dark">(() => {
-    // The stored value used to be "sombre"; anything we don't recognise is light.
     const stored = window.localStorage.getItem("layout-lib:theme");
     return stored === "dark" ? "dark" : "light";
   });
 
-  // `auto` out of the box, like the library's own default.
-  const [panelTheme, setPanelTheme] = useState<PanelTheme>(
+  const [panelTheme, setPanelTheme] = useState<ThemePick>(
     () =>
       (new URLSearchParams(window.location.search).get("theme") as
-        | PanelTheme
+        | ThemePick
         | null) ?? "auto",
   );
+  const [custom, setCustom] = useState<PanelPalette>(blankCustom);
+  const editing = panelTheme === "custom";
 
-  // Off by default: a 12% grid over a white page washes it pink.
+  const customSnippet = [
+    "<LayoutGrid",
+    '  theme="dark"',
+    "  palette={{",
+    ...paletteKeys.map((key) => `    ${key}: "${custom[key]}",`),
+    "  }}",
+    "/>",
+  ].join("\n");
+
   const overlay = useLayoutOverlay({
-    // This site is a demo of the tool, so it is the one production build that
-    // has to run the overlay. Everywhere else `enabled` defaults to dev only.
     enabled: true,
     visible: false,
     opacity: 0.08,
     panel: withPanel,
-    theme: panelTheme,
+    theme: editing ? "dark" : panelTheme,
     storageKey: "layout-lib:site",
   });
+
+  useEffect(() => {
+    overlay?.update({ palette: editing ? custom : {} });
+  }, [overlay, editing, custom]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -494,24 +588,11 @@ export function App() {
     };
   }, [overlay]);
 
-  // The clipboard API rejects outside a secure context or without permission.
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(command);
-      setCopyFailed(false);
-    } catch {
-      setCopyFailed(true);
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
-  };
-
   return (
     <>
       <Loader />
 
       <div className="backdrop" aria-hidden>
-        {/* 12 columns rendered once; CSS hides the extras below each breakpoint. */}
         <div className="backdrop-grid">
           {Array.from({ length: 12 }, (_, i) => (
             <span key={i} />
@@ -564,8 +645,12 @@ export function App() {
           </p>
 
           <div className="cta">
-            <button className="pill dark" onClick={copy}>
-              {copied ? (copyFailed ? "Copy blocked" : "Copied!") : command}
+            <button className="pill dark" onClick={() => cmdCopy.copy(command)}>
+              {cmdCopy.copied
+                ? cmdCopy.failed
+                  ? "Copy blocked"
+                  : "Copied!"
+                : command}
             </button>
 
             <button className="pill light" onClick={() => overlay?.toggle()}>
@@ -618,8 +703,12 @@ export function App() {
                   <code>
                     <span className="prompt">$</span> {command}
                   </code>
-                  <button className="copy" onClick={copy}>
-                    {copied ? (copyFailed ? "blocked" : "copied!") : "copy"}
+                  <button className="copy" onClick={() => cmdCopy.copy(command)}>
+                    {cmdCopy.copied
+                      ? cmdCopy.failed
+                        ? "blocked"
+                        : "copied!"
+                      : "copy"}
                   </button>
                 </div>
               </div>
@@ -667,7 +756,7 @@ export function App() {
                     <kbd>P</kbd>
                   </span>
                   <span className="role">
-                    Fold the panel down to its handle, or unfold it
+                    Hide the panel entirely, or bring it back
                   </span>
                 </div>
               </div>
@@ -696,18 +785,57 @@ export function App() {
             <div className="block-head">
               <h2>Panel themes</h2>
               <p>
-                Six built-ins, plus <code>auto</code>, which follows the
-                operating system live. Pick one to preview it below. The accent
-                always borrows your grid colour.
+                Ten built-ins, plus <code>auto</code>, which follows the
+                operating system live. Pick one to preview it below, or take{" "}
+                <code>custom</code> and mix your own: every colour is yours, and
+                the code to paste writes itself.
               </p>
             </div>
             <div className="block-body">
-              <ThemeCards value={panelTheme} onPick={setPanelTheme} />
-              <div className="mock-stage">
-                <MockPanel theme={panelTheme} />
+              <ThemeCards
+                value={panelTheme}
+                onPick={setPanelTheme}
+                custom={custom}
+              />
+              <div className={editing ? "mock-stage editing" : "mock-stage"}>
+                {editing && (
+                  <CustomPalette
+                    value={custom}
+                    onChange={(patch) =>
+                      setCustom((current) => ({ ...current, ...patch }))
+                    }
+                    onReset={() => setCustom(blankCustom())}
+                  />
+                )}
+                <MockPanel
+                  theme={editing ? "dark" : panelTheme}
+                  custom={editing ? custom : undefined}
+                />
               </div>
-              <Code>{`<LayoutGrid theme="${panelTheme}" />`}</Code>
-              <Code file="any colour you like">{palette}</Code>
+              {editing ? (
+                <Code
+                  file="your palette"
+                  action={
+                    <button
+                      className="copy"
+                      onClick={() => paletteCopy.copy(customSnippet)}
+                    >
+                      {paletteCopy.copied
+                        ? paletteCopy.failed
+                          ? "blocked"
+                          : "copied!"
+                        : "copy"}
+                    </button>
+                  }
+                >
+                  {customSnippet}
+                </Code>
+              ) : (
+                <>
+                  <Code>{`<LayoutGrid theme="${panelTheme}" />`}</Code>
+                  <Code file="any colour you like">{palette}</Code>
+                </>
+              )}
             </div>
           </section>
 

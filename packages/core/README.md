@@ -22,13 +22,13 @@ overlay.destroy();
 ```
 
 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> shows or hides the grid.
-<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> folds the settings panel.
+<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> hides the settings panel outright, or brings it back. The panel's own button just folds it.
 
 The overlay is rendered inside a shadow root with `pointer-events: none`, so it touches neither your DOM nor your CSS. Called without a `document` (server rendering), `createOverlay` returns an inert instance rather than throwing.
 
 ## Theming the panel
 
-Six built-in themes, plus `auto` (the default), which follows the operating system live: `dark`, `light`, `midnight`, `slate`, `solar`, `mono`.
+Ten built-in themes, plus `auto` (the default), which follows the operating system live: `dark`, `light`, `midnight`, `slate`, `solar`, `mono`, `blue`, `pink`, `red`, `green`.
 
 ```ts
 createOverlay({ theme: "midnight" });
@@ -53,11 +53,12 @@ createOverlay({
 | `palette` | `{}` | Override any panel colour. |
 | `panel` | `true` | Mount the settings panel. |
 | `panelOpen` | `true` | Start with the panel unfolded. |
+| `panelShown` | `true` | Start with the panel on screen. |
 | `baseline` | `8` | Vertical rhythm in px, or `false`. |
 | `color` | `"#ff3b6b"` | Grid colour. |
 | `opacity` | `0.12` | Column opacity. |
 | `toggleKey` | `"g"` | Toggle key, with Ctrl + Shift. |
-| `panelKey` | `"p"` | Panel fold key, with Ctrl + Shift. |
+| `panelKey` | `"p"` | Panel hide key, with Ctrl + Shift. |
 | `persist` | `true` | Remember tweaks in `localStorage`. |
 | `storageKey` | `"layout-lib:overlay"` | Storage key. |
 | `zIndex` | `2147483000` | Above everything, by default. |
