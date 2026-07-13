@@ -1,53 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { defaultBreakpoints, palettes } from "@layout-lib/core";
-import {
-  useLayoutOverlay,
-  type PanelPalette,
-  type PanelTheme,
-} from "@layout-lib/react";
+import { defaultBreakpoints } from "@layout-lib/core";
+import { useLayoutOverlay } from "@layout-lib/react";
 import { githubPath, logos } from "./logos";
-
-function useCopy() {
-  const [copied, setCopied] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setFailed(false);
-    } catch {
-      setFailed(true);
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
-  };
-
-  return { copied, failed, copy };
-}
-
-function Code({
-  file,
-  action,
-  children,
-}: {
-  file?: string;
-  action?: React.ReactNode;
-  children: string;
-}) {
-  return (
-    <div className="code">
-      {(file || action) && (
-        <div className="code-tab">
-          <span>{file}</span>
-          {action}
-        </div>
-      )}
-      <pre>
-        <code>{children}</code>
-      </pre>
-    </div>
-  );
-}
+import {
+  Backdrop,
+  Code,
+  Footer,
+  Loader,
+  MockPanel,
+  Topbar,
+  managers,
+  siteBreakpoints,
+  usage,
+  useCopy,
+} from "./ui";
 
 function Marquee() {
   const wrap = useRef<HTMLDivElement>(null);
@@ -122,8 +88,7 @@ function Showcase() {
     const element = stage.current;
     if (!element) return;
 
-    const fit = () =>
-      setScale(Math.min(1, element.clientWidth / width));
+    const fit = () => setScale(Math.min(1, element.clientWidth / width));
 
     fit();
     const observer = new ResizeObserver(fit);
@@ -197,387 +162,23 @@ function Showcase() {
   );
 }
 
-const GRID_COLOUR = "#ff3b6b";
-
-type ThemePick = PanelTheme | "custom";
-
-const paletteKeys = [
-  "bg",
-  "field",
-  "rail",
-  "line",
-  "text",
-  "muted",
-  "accent",
-] as const;
-
-const blankCustom = (): PanelPalette => ({
-  ...palettes.dark,
-  accent: GRID_COLOUR,
-});
-
-function Loader() {
-  const [done, setDone] = useState(false);
-  const [gone, setGone] = useState(false);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.loading = "";
-
-    window.scrollTo(0, 0);
-
-    const fonts = document.fonts.ready;
-
-    const floor = new Promise((resolve) => window.setTimeout(resolve, 900));
-    void Promise.all([fonts, floor]).then(() => {
-      setDone(true);
-      delete root.dataset.loading;
-      root.dataset.ready = "";
-
-      window.setTimeout(() => setGone(true), 800);
-    });
-
-    return () => {
-      delete root.dataset.loading;
-    };
-  }, []);
-
-  if (gone) return null;
-
-  return (
-    <div className={done ? "loader done" : "loader"} aria-hidden={done}>
-      <div className="loader-grid">
-        {Array.from({ length: 12 }, (_, i) => (
-          <span
-            key={i}
-            style={{
-              "--in": `${i * 60}ms`,
-              "--out": `${(11 - i) * 45}ms`,
-            } as React.CSSProperties}
-          />
-        ))}
-      </div>
-
-      <div className="loader-name">
-        layout<em>-lib</em>
-      </div>
-    </div>
-  );
-}
-
-function useResolvedTheme(theme: PanelTheme): Exclude<PanelTheme, "auto"> {
-  const [osLight, setOsLight] = useState(
-    () => window.matchMedia?.("(prefers-color-scheme: light)").matches ?? false,
-  );
-
-  useEffect(() => {
-    const query = window.matchMedia?.("(prefers-color-scheme: light)");
-    if (!query) return;
-    const onChange = () => setOsLight(query.matches);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, []);
-
-  if (theme !== "auto") return theme;
-  return osLight ? "light" : "dark";
-}
-
-function MockPanel({
-  theme,
-  custom,
-}: {
-  theme: PanelTheme;
-  custom?: PanelPalette;
-}) {
-  const base = palettes[useResolvedTheme(theme)];
-  const palette = custom ?? { ...base, accent: GRID_COLOUR };
-
-  const rows = [
-    ["columns", "12", 0.55],
-    ["gutter", "24", 0.3],
-    ["margin", "64", 0.32],
-    ["max-w", "1440", 0.72],
-    ["baseline", "8", 0.33],
-    ["opacity", "8%", 0.12],
-  ] as const;
-
-  return (
-    <div
-      className="mock"
-      style={{
-        background: palette.bg,
-        borderColor: palette.line,
-        color: palette.text,
-      }}
-      aria-hidden
-    >
-      <div className="mock-head">
-        <span className="mock-dot" style={{ background: palette.accent }} />
-        <strong>desktop</strong>
-        <span style={{ color: palette.muted }}>1440px</span>
-        <span
-          className="mock-fold"
-          style={{ background: palette.field, borderColor: palette.line }}
-        >
-          –
-        </span>
-      </div>
-
-      {rows.map(([label, value, at]) => (
-        <div className="mock-row" key={label}>
-          <span style={{ color: palette.muted }}>{label}</span>
-          <span className="mock-rail" style={{ background: palette.rail }}>
-            <span
-              className="mock-thumb"
-              style={{ background: palette.accent, left: `${at * 100}%` }}
-            />
-          </span>
-          <output>{value}</output>
-        </div>
-      ))}
-
-      <div className="mock-row">
-        <span style={{ color: palette.muted }}>colour</span>
-        <span className="mock-colour" style={{ background: palette.accent }} />
-        <output />
-      </div>
-
-      <div className="mock-actions">
-        <span style={{ background: palette.field, borderColor: palette.line }}>
-          copy config
-        </span>
-        <span style={{ background: palette.field, borderColor: palette.line }}>
-          reset
-        </span>
-      </div>
-      <div className="mock-hint" style={{ color: palette.muted }}>
-        <span>
-          <b style={{ color: palette.text }}>ctrl + shift + G</b> grid
-        </span>
-        <span>
-          <b style={{ color: palette.text }}>ctrl + shift + P</b> hide panel
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function ThemeCards({
-  value,
-  onPick,
-  custom,
-}: {
-  value: ThemePick;
-  onPick: (theme: ThemePick) => void;
-  custom: PanelPalette;
-}) {
-  const themes: ThemePick[] = [
-    "auto",
-    "dark",
-    "light",
-    "midnight",
-    "slate",
-    "solar",
-    "mono",
-    "blue",
-    "pink",
-    "red",
-    "green",
-    "custom",
-  ];
-
-  return (
-    <div className="themes">
-      {themes.map((name) => {
-        const palette =
-          name === "custom"
-            ? custom
-            : {
-                ...palettes[name === "auto" ? "dark" : name],
-                accent: GRID_COLOUR,
-              };
-
-        return (
-          <button
-            key={name}
-            className={name === value ? "swatch on" : "swatch"}
-            onClick={() => onPick(name)}
-            aria-pressed={name === value}
-          >
-            <span
-              className="swatch-preview"
-              style={{ background: palette.bg, borderColor: palette.line }}
-            >
-              <span
-                className="swatch-dot"
-                style={{ background: palette.accent }}
-              />
-              <span className="swatch-bar" style={{ background: palette.text }} />
-              <span className="swatch-bar" style={{ background: palette.rail }} />
-              <span
-                className="swatch-field"
-                style={{ background: palette.field, borderColor: palette.line }}
-              />
-            </span>
-            <span className="swatch-name">{name}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function CustomPalette({
-  value,
-  onChange,
-  onReset,
-}: {
-  value: PanelPalette;
-  onChange: (patch: Partial<PanelPalette>) => void;
-  onReset: () => void;
-}) {
-  return (
-    <div className="custom">
-      {paletteKeys.map((key) => (
-        <label className="custom-row" key={key}>
-          <span className="custom-key">{key}</span>
-          <input
-            type="color"
-            value={value[key]}
-            onChange={(event) => onChange({ [key]: event.target.value })}
-          />
-          <output>{value[key]}</output>
-        </label>
-      ))}
-      <button className="custom-reset" onClick={onReset}>
-        reset
-      </button>
-    </div>
-  );
-}
-
-const managers = [
-  { name: "npm", cmd: "npm install -D @layout-lib/react" },
-  { name: "pnpm", cmd: "pnpm add -D @layout-lib/react" },
-  { name: "yarn", cmd: "yarn add -D @layout-lib/react" },
-] as const;
-
-const usage = `import { LayoutGrid } from "@layout-lib/react";
-
-export function App() {
-  return (
-    <>
-      <LayoutGrid />
-      {}
-    </>
-  );
-}`;
-
-const next = `import { LayoutGrid } from "@layout-lib/react";
-
-export default function RootLayout({ children }) {
-  return (
-    <html lang="en">
-      <body>
-        <LayoutGrid />
-        {children}
-      </body>
-    </html>
-  );
-}`;
-
-const palette = `<LayoutGrid
-  theme="dark"
-  palette={{
-    bg: "#101828",
-    field: "#1d2939",
-    rail: "#344054",
-    line: "#1d2939",
-    text: "#f9fafb",
-    muted: "#98a2b3",
-    accent: "#7c5cff",
-  }}
-/>`;
-
-const config = `import type { Breakpoint } from "@layout-lib/core";
-
-export const breakpoints: Breakpoint[] = [
-  { name: "mobile",  minWidth: 0,    grid: { columns: 4,  gutter: 16, margin: 16, maxWidth: null } },
-  { name: "tablet",  minWidth: 768,  grid: { columns: 8,  gutter: 24, margin: 32, maxWidth: null } },
-  { name: "desktop", minWidth: 1280, grid: { columns: 12, gutter: 24, margin: 64, maxWidth: 1440 } },
-];`;
-
-const options = [
-  ["breakpoints", "mobile/tablet/desktop", "one grid per breakpoint"],
-  ["visible", "false", "show the grid on load"],
-  [
-    "theme",
-    '"auto"',
-    "panel theme: auto, dark, light, midnight, slate, solar, mono, blue, pink, red, green",
-  ],
-  ["palette", "{}", "override any panel colour"],
-  ["panel", "true", "mount the settings panel"],
-  ["panelOpen", "true", "start with the panel unfolded"],
-  ["panelShown", "true", "start with the panel on screen"],
-  ["baseline", "8", "vertical rhythm in px, or false"],
-  ["color", '"#ff3b6b"', "grid colour"],
-  ["opacity", "0.12", "column opacity"],
-  ["toggleKey", '"g"', "toggle key (with Ctrl+Shift)"],
-  ["panelKey", '"p"', "panel hide key"],
-  ["persist", "true", "remember tweaks (localStorage)"],
-  ["enabled", "dev only", "force it on or off"],
-] as const;
-
 export function App() {
   const withPanel =
     new URLSearchParams(window.location.search).get("panel") !== "0";
 
   const [visible, setVisible] = useState(false);
-  const cmdCopy = useCopy();
-  const paletteCopy = useCopy();
   const [pm, setPm] = useState(0);
   const command = managers[pm]!.cmd;
-
-  const [theme, setTheme] = useState<"light" | "dark">(() => {
-    const stored = window.localStorage.getItem("layout-lib:theme");
-    return stored === "dark" ? "dark" : "light";
-  });
-
-  const [panelTheme, setPanelTheme] = useState<ThemePick>(
-    () =>
-      (new URLSearchParams(window.location.search).get("theme") as
-        | ThemePick
-        | null) ?? "auto",
-  );
-  const [custom, setCustom] = useState<PanelPalette>(blankCustom);
-  const editing = panelTheme === "custom";
-
-  const customSnippet = [
-    "<LayoutGrid",
-    '  theme="dark"',
-    "  palette={{",
-    ...paletteKeys.map((key) => `    ${key}: "${custom[key]}",`),
-    "  }}",
-    "/>",
-  ].join("\n");
+  const cmdCopy = useCopy();
 
   const overlay = useLayoutOverlay({
     enabled: true,
     visible: false,
     opacity: 0.08,
     panel: withPanel,
-    theme: editing ? "dark" : panelTheme,
+    breakpoints: siteBreakpoints,
     storageKey: "layout-lib:site",
   });
-
-  useEffect(() => {
-    overlay?.update({ palette: editing ? custom : {} });
-  }, [overlay, editing, custom]);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem("layout-lib:theme", theme);
-  }, [theme]);
 
   useEffect(() => {
     if (!overlay) return;
@@ -591,40 +192,17 @@ export function App() {
   return (
     <>
       <Loader />
+      <Backdrop />
 
-      <div className="backdrop" aria-hidden>
-        <div className="backdrop-grid">
-          {Array.from({ length: 12 }, (_, i) => (
-            <span key={i} />
-          ))}
-        </div>
-      </div>
-
-      <header className="topbar">
-        <span className="wordmark">
-          <span className="mark" />
-          <span>
-            layout<em>-lib</em>
-          </span>
-        </span>
-
-        <nav className="links">
-          <a href="#install">Install</a>
-          <a href="#options">Options</a>
-          <a href="#theme">Themes</a>
-          <a href="#config">Config</a>
-        </nav>
-
-        <div className="actions">
-          <button
-            className="theme"
-            aria-label={theme === "light" ? "Switch to dark" : "Switch to light"}
-            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-          >
-            {theme === "light" ? "☾" : "☀"}
-          </button>
-        </div>
-      </header>
+      <Topbar
+        links={[
+          { href: "#why", label: "Why" },
+          { href: "#install", label: "Install" },
+          { href: "#panel", label: "The panel" },
+          { href: "#shortcuts", label: "Shortcuts" },
+          { href: "/docs/", label: "Docs", strong: true },
+        ]}
+      />
 
       <main>
         <section className="hero">
@@ -633,15 +211,15 @@ export function App() {
           </span>
 
           <h1>
-            Your design grid, <em>always</em>
+            Your Figma grids,
             <br />
-            <span className="fade">in front of you.</span>
+            <em>right</em> <span className="fade">in your browser.</span>
           </h1>
 
           <p className="lead">
-            A responsive grid overlay that lives in your repo, not in a browser
-            extension. Versioned config, your real breakpoints, and nothing at
-            all in your production bundle.
+            The grid your designer drew, laid over your real app while you build
+            it. It lives in your repo, follows your own breakpoints, and ships
+            nothing to production.
           </p>
 
           <div className="cta">
@@ -671,6 +249,43 @@ export function App() {
             everywhere
           </span>
           <Marquee />
+        </section>
+
+        <section className="why" id="why">
+          <div className="why-head">
+            <h2>Designers ship a grid. Developers ship a guess.</h2>
+            <p>
+              The columns exist in Figma. Your app renders in a browser. Between
+              the two, nobody is checking.
+            </p>
+          </div>
+
+          <div className="why-cards">
+            <div className="why-card">
+              <h3>You align by eye</h3>
+              <p>
+                Tab to Figma, tab back, squint. A card that sits four pixels off
+                the column looks fine — until the day someone measures it.
+              </p>
+            </div>
+
+            <div className="why-card">
+              <h3>An extension belongs to whoever installed it</h3>
+              <p>
+                Every developer retypes the numbers by hand, nobody has quite the
+                same, and on a real phone there is no extension at all.
+              </p>
+            </div>
+
+            <div className="why-card answer">
+              <h3>Here, the grid is a file in your repo</h3>
+              <p>
+                One config, versioned with your code. The whole team sees the same
+                columns, on the project&apos;s own breakpoints, on every device —
+                and production never sees a byte of it.
+              </p>
+            </div>
+          </div>
         </section>
 
         <div className="docs">
@@ -717,17 +332,54 @@ export function App() {
             </div>
           </section>
 
-          <section className="block">
+          <section className="block" id="panel">
             <div className="block-head">
-              <h2>Next.js</h2>
+              <h2>Tune the grid with the mouse</h2>
               <p>
-                The package already carries the <code>"use client"</code>{" "}
-                directive, so a server component renders it as is. No wrapper to
-                write.
+                The overlay carries a small panel. Every slider moves the columns
+                under your cursor, live, on the breakpoint you are actually
+                looking at.
               </p>
             </div>
+
             <div className="block-body">
-              <Code file="app/layout.tsx">{next}</Code>
+              <div className="panel-live">
+                <div className="panel-copy">
+                  <ul className="panel-list">
+                    <li>
+                      <b>Drag, and the grid follows.</b> Columns, gutter, margin,
+                      max-width, baseline, opacity, colour — the page repaints as
+                      you move.
+                    </li>
+                    <li>
+                      <b>It edits the breakpoint you see.</b> Resize the window
+                      and the panel switches from desktop to tablet to mobile on
+                      its own.
+                    </li>
+                    <li>
+                      <b>Then keep it.</b> Hit <code>copy config</code> and it
+                      hands you a TypeScript file to drop in your repo. The grid
+                      stops being a guess and becomes part of the project.
+                    </li>
+                  </ul>
+
+                  <button
+                    className="pill dark"
+                    onClick={() => overlay?.toggle()}
+                  >
+                    {visible ? "Hide the grid" : "Try it on this page"}
+                    <span className="keys">
+                      <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>
+                    </span>
+                  </button>
+                  <p className="note">
+                    Drag it by its head bar. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+
+                    <kbd>P</kbd> makes it disappear entirely.
+                  </p>
+                </div>
+
+                <MockPanel theme="auto" />
+              </div>
             </div>
           </section>
 
@@ -735,7 +387,7 @@ export function App() {
             <div className="block-head">
               <h2>Shortcuts</h2>
               <p>
-                Both are rebindable through the <code>toggleKey</code> and{" "}
+                Both are rebindable, through the <code>toggleKey</code> and{" "}
                 <code>panelKey</code> options.
               </p>
             </div>
@@ -762,112 +414,19 @@ export function App() {
               </div>
             </div>
           </section>
-
-          <section className="block" id="options">
-            <div className="block-head">
-              <h2>Options</h2>
-              <p>Every prop is optional.</p>
-            </div>
-            <div className="block-body">
-              <div className="table">
-                {options.map(([prop, value, role]) => (
-                  <div className="tr" key={prop}>
-                    <span className="prop">{prop}</span>
-                    <span className="val">{value}</span>
-                    <span className="role">{role}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <section className="block" id="theme">
-            <div className="block-head">
-              <h2>Panel themes</h2>
-              <p>
-                Ten built-ins, plus <code>auto</code>, which follows the
-                operating system live. Pick one to preview it below, or take{" "}
-                <code>custom</code> and mix your own: every colour is yours, and
-                the code to paste writes itself.
-              </p>
-            </div>
-            <div className="block-body">
-              <ThemeCards
-                value={panelTheme}
-                onPick={setPanelTheme}
-                custom={custom}
-              />
-              <div className={editing ? "mock-stage editing" : "mock-stage"}>
-                {editing && (
-                  <CustomPalette
-                    value={custom}
-                    onChange={(patch) =>
-                      setCustom((current) => ({ ...current, ...patch }))
-                    }
-                    onReset={() => setCustom(blankCustom())}
-                  />
-                )}
-                <MockPanel
-                  theme={editing ? "dark" : panelTheme}
-                  custom={editing ? custom : undefined}
-                />
-              </div>
-              {editing ? (
-                <Code
-                  file="your palette"
-                  action={
-                    <button
-                      className="copy"
-                      onClick={() => paletteCopy.copy(customSnippet)}
-                    >
-                      {paletteCopy.copied
-                        ? paletteCopy.failed
-                          ? "blocked"
-                          : "copied!"
-                        : "copy"}
-                    </button>
-                  }
-                >
-                  {customSnippet}
-                </Code>
-              ) : (
-                <>
-                  <Code>{`<LayoutGrid theme="${panelTheme}" />`}</Code>
-                  <Code file="any colour you like">{palette}</Code>
-                </>
-              )}
-            </div>
-          </section>
-
-          <section className="block" id="config">
-            <div className="block-head">
-              <h2>Your config, versioned</h2>
-              <p>
-                Tune the grid with the mouse, hit “copy config”, paste the result
-                into your repo. The whole team then sees the same grid.
-              </p>
-            </div>
-            <div className="block-body">
-              <Code file="layout.config.ts">{config}</Code>
-              <p className="note">
-                Edit that file and any stale settings stored in the browser are
-                ignored: the code wins.
-              </p>
-            </div>
-          </section>
         </div>
 
         <section className="outro">
           <div className="outro-card">
             <h2>Stop eyeballing your layout.</h2>
             <p>
-              One component, your real breakpoints, on every screen you own.
-              Open source, MIT, and not a single byte in production.
+              One component, your real breakpoints, on every screen you own. Open
+              source, MIT, and not a single byte in production.
             </p>
 
             <div className="outro-cta">
-              <a className="pill light" href="#install">
-                Get started
+              <a className="pill light" href="/docs/">
+                Read the docs
                 <span className="arrow">→</span>
               </a>
               <a
@@ -886,23 +445,7 @@ export function App() {
         </section>
       </main>
 
-      <footer>
-        <span className="credit">
-          Created with <span className="heart">♥</span> by{" "}
-          <a
-            href="https://github.com/amezir"
-            target="_blank"
-            rel="noreferrer noopener"
-          >
-            Amézir Messaoud
-          </a>
-        </span>
-        <span className="muted">
-          The core is framework-agnostic: React, Next and Vite get a wrapper,
-          everything else goes through <code>@layout-lib/core</code>.
-        </span>
-        <span className="muted">layout-lib® · MIT</span>
-      </footer>
+      <Footer />
     </>
   );
 }
