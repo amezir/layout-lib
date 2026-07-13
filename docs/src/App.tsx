@@ -265,7 +265,7 @@ export function App() {
               <h3>You align by eye</h3>
               <p>
                 Tab to Figma, tab back, squint. A card that sits four pixels off
-                the column looks fine — until the day someone measures it.
+                the column looks fine, until the day someone measures it.
               </p>
             </div>
 
@@ -281,8 +281,8 @@ export function App() {
               <h3>Here, the grid is a file in your repo</h3>
               <p>
                 One config, versioned with your code. The whole team sees the same
-                columns, on the project&apos;s own breakpoints, on every device —
-                and production never sees a byte of it.
+                columns, on the project&apos;s own breakpoints, on every device.
+                And production never sees a byte of it.
               </p>
             </div>
           </div>
@@ -348,7 +348,7 @@ export function App() {
                   <ul className="panel-list">
                     <li>
                       <b>Drag, and the grid follows.</b> Columns, gutter, margin,
-                      max-width, baseline, opacity, colour — the page repaints as
+                      max-width, baseline, opacity, colour. The page repaints as
                       you move.
                     </li>
                     <li>

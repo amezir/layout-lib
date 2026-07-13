@@ -393,7 +393,7 @@ export function Docs() {
             </p>
             <p className="note">
               If no bundler defines <code>NODE_ENV</code>, the overlay stays
-              dark. A missing grid beats a pink one served to your users — pass{" "}
+              dark. A missing grid beats a pink one served to your users, so pass{" "}
               <code>enabled</code> explicitly in that case.
             </p>
           </section>
