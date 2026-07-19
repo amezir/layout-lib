@@ -1,6 +1,9 @@
 import type { LayoutOverlay } from "./types";
 
-export type PanelApi = LayoutOverlay & { reset(): void };
+export type PanelApi = LayoutOverlay & {
+  reset(): void;
+  hints: { toggle: string; panel: string };
+};
 
 const template =  `
   <div class="panel">
@@ -49,11 +52,12 @@ const template =  `
 
     <div class="actions">
       <button id="copy" type="button">copy config</button>
+      <button id="copy-css" type="button">css</button>
       <button id="reset" type="button">reset</button>
     </div>
     <div class="hint">
-      <span><b>ctrl + shift + G</b> grid</span>
-      <span><b>ctrl + shift + P</b> hide panel</span>
+      <span><b id="hint-toggle"></b> grid</span>
+      <span><b id="hint-panel"></b> hide panel</span>
     </div>
   </div>
 `;
@@ -93,8 +97,12 @@ export function createPanel(
   const bpLabel = $<HTMLSpanElement>(".bp");
   const vwLabel = $<HTMLSpanElement>(".vw");
   const copyButton = $<HTMLButtonElement>("#copy");
+  const copyCssButton = $<HTMLButtonElement>("#copy-css");
   const resetButton = $<HTMLButtonElement>("#reset");
   const foldButton = $<HTMLButtonElement>("#fold");
+
+  $<HTMLElement>("#hint-toggle").textContent = api.hints.toggle;
+  $<HTMLElement>("#hint-panel").textContent = api.hints.panel;
 
   function sync(): void {
     const state = api.getState();
@@ -140,19 +148,21 @@ export function createPanel(
   const onOpacity = () => api.update({ opacity: Number(inputs.opacity.value) });
   const onColor = () => api.update({ color: inputs.color.value });
 
-  const onCopy = async () => {
-    const label = copyButton.textContent;
+  const copier = (button: HTMLButtonElement, produce: () => string) => async () => {
+    const label = button.textContent;
     try {
-      await navigator.clipboard.writeText(api.exportConfig());
-      copyButton.textContent = "copied!";
+      await navigator.clipboard.writeText(produce());
+      button.textContent = "copied!";
     } catch {
-      copyButton.textContent = "blocked, see console";
-      console.info(api.exportConfig());
+      button.textContent = "blocked";
+      console.info(produce());
     }
     window.setTimeout(() => {
-      copyButton.textContent = label;
+      button.textContent = label;
     }, 1400);
   };
+  const onCopy = copier(copyButton, () => api.exportConfig());
+  const onCopyCss = copier(copyCssButton, () => api.exportCss());
 
   const listeners: Array<[HTMLElement, string, EventListener]> = [
     [inputs.columns, "input", onGrid("columns")],
@@ -163,6 +173,7 @@ export function createPanel(
     [inputs.opacity, "input", onOpacity],
     [inputs.color, "input", onColor],
     [copyButton, "click", onCopy as EventListener],
+    [copyCssButton, "click", onCopyCss as EventListener],
     [resetButton, "click", () => api.reset()],
     [foldButton, "click", () => api.update({ panelOpen: !api.getState().panelOpen })],
   ];

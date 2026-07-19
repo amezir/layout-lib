@@ -12,12 +12,17 @@ import {
   Topbar,
   apiUsage,
   blankCustom,
+  buildScriptUsage,
   configUsage,
+  cssConsume,
+  cssExportSample,
+  cssVarsUsage,
   managers,
   nextUsage,
   options,
   paletteKeys,
   paletteUsage,
+  rebindUsage,
   siteBreakpoints,
   usage,
   useCopy,
@@ -37,6 +42,7 @@ const nav = [
     items: [
       { id: "options", label: "Options" },
       { id: "config", label: "Your breakpoints" },
+      { id: "css", label: "The grid in your CSS" },
       { id: "shortcuts", label: "Shortcuts" },
     ],
   },
@@ -277,11 +283,44 @@ export function Docs() {
             </p>
           </section>
 
+          <section className="doc-section" id="css">
+            <h2>The grid in your CSS</h2>
+            <p>
+              Seeing the columns is half the job; the other half is building on
+              them. With <code>cssVars</code>, the active breakpoint&apos;s grid
+              is mirrored as custom properties on <code>&lt;html&gt;</code>:{" "}
+              <code>--ll-columns</code>, <code>--ll-gutter</code>,{" "}
+              <code>--ll-margin</code> and <code>--ll-max-width</code>. Drag a
+              slider in the panel and any CSS that reads them moves with it.
+            </p>
+            <Code>{cssVarsUsage}</Code>
+            <Code file="your stylesheet">{cssConsume}</Code>
+            <p>
+              Once the config is frozen, the panel&apos;s <code>css</code>{" "}
+              button, or <code>overlay.exportCss()</code>, writes the same
+              variables as static CSS, one media query per breakpoint. That
+              version ships to production; the overlay itself still does not.
+            </p>
+            <Code file="grid.css">{cssExportSample}</Code>
+            <p className="note">
+              Tailwind: <code>overlay.exportTailwind()</code> generates a config
+              fragment whose tokens read those variables, so{" "}
+              <code>grid-cols-layout</code>, <code>gap-gutter</code>,{" "}
+              <code>px-margin</code> and <code>max-w-content</code> follow your
+              breakpoints on their own. All three generators are also plain
+              exports of <code>@layout-lib/core</code>, handy in a build script:
+            </p>
+            <Code file="scripts/grid.ts">{buildScriptUsage}</Code>
+          </section>
+
           <section className="doc-section" id="shortcuts">
             <h2>Shortcuts</h2>
             <p>
-              Both are rebindable, through the <code>toggleKey</code> and{" "}
-              <code>panelKey</code> options.
+              Both are rebindable to any combination, through the{" "}
+              <code>toggleKey</code> and <code>panelKey</code> options:{" "}
+              <code>"alt+g"</code>, <code>"cmd+shift+g"</code>, or a bare key
+              like <code>"g"</code>, which keeps the Ctrl+Shift pairing. The
+              panel&apos;s hint line always shows the active binding.
             </p>
             <div className="table">
               <div className="tr keys-row">
@@ -303,6 +342,7 @@ export function Docs() {
                 </span>
               </div>
             </div>
+            <Code>{rebindUsage}</Code>
           </section>
 
           <section className="doc-section" id="theme">
@@ -379,6 +419,7 @@ export function Docs() {
               <code>toggle</code>, <code>togglePanel</code>, <code>update</code>,{" "}
               <code>updateActiveGrid</code>, <code>getState</code>,{" "}
               <code>getActiveBreakpoint</code>, <code>exportConfig</code>,{" "}
+              <code>exportCss</code>, <code>exportTailwind</code>,{" "}
               <code>subscribe</code>, <code>destroy</code>.
             </p>
           </section>

@@ -1,6 +1,6 @@
 {
   "name": "@layout-lib/react",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Responsive layout grid overlay for React, Next.js and Vite.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -42,7 +42,7 @@
   ],
   "license": "MIT",
   "author": "Amézir Messaoud (https://github.com/amezir)",
-  "homepage": "https://github.com/amezir/layout-lib#readme",
+  "homepage": "https://layout-lib.vercel.app/",
   "bugs": {
     "url": "https://github.com/amezir/layout-lib/issues"
   },

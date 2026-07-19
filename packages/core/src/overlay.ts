@@ -5,6 +5,8 @@ import {
   resolveBreakpoint,
   resolveTheme,
 } from "./defaults";
+import { exportConfig, exportCss, exportTailwind } from "./export";
+import { formatHotkey, matchesHotkey, parseHotkey } from "./hotkeys";
 import { createPanel } from "./panel";
 import { clearState, loadState, saveState } from "./storage";
 import { overlayStyles } from "./styles";
@@ -40,33 +42,14 @@ function createNoopOverlay(breakpoints: Breakpoint[]): LayoutOverlay {
     getState: () => state,
     getActiveBreakpoint: () => resolveBreakpoint(breakpoints, 0),
     exportConfig: () => exportConfig(breakpoints),
+    exportCss: () => exportCss(breakpoints),
+    exportTailwind: () => exportTailwind(breakpoints),
     subscribe: () => () => {},
     destroy() {},
   };
 }
 
-function exportConfig(breakpoints: Breakpoint[]): string {
-  const entries = breakpoints
-    .map((bp) => {
-      const { columns, gutter, margin, maxWidth } = bp.grid;
-      return [
-        `  {`,
-        `    name: ${JSON.stringify(bp.name)},`,
-        `    minWidth: ${bp.minWidth},`,
-        `    grid: { columns: ${columns}, gutter: ${gutter}, margin: ${margin}, maxWidth: ${maxWidth} },`,
-        `  },`,
-      ].join("\n");
-    })
-    .join("\n");
-  return [
-    `import type { Breakpoint } from "@layout-lib/core";`,
-    ``,
-    `export const breakpoints: Breakpoint[] = [`,
-    entries,
-    `];`,
-    ``,
-  ].join("\n");
-}
+const docVars = ["columns", "gutter", "margin", "max-width"] as const;
 
 export function createOverlay(options: OverlayOptions = {}): LayoutOverlay {
   const source = options.breakpoints ?? defaultBreakpoints;
@@ -143,6 +126,14 @@ export function createOverlay(options: OverlayOptions = {}): LayoutOverlay {
       `${state.baseline === false ? 0 : state.baseline}px`,
     );
 
+    if (opts.cssVars) {
+      const doc = document.documentElement.style;
+      doc.setProperty("--ll-columns", String(count));
+      doc.setProperty("--ll-gutter", `${gutter}px`);
+      doc.setProperty("--ll-margin", `${margin}px`);
+      doc.setProperty("--ll-max-width", maxWidth ? `${maxWidth}px` : "none");
+    }
+
     baseline.hidden = state.baseline === false;
 
     if (columns.childElementCount !== count) {
@@ -165,23 +156,32 @@ export function createOverlay(options: OverlayOptions = {}): LayoutOverlay {
     });
   };
 
-  const matches = (event: KeyboardEvent, binding: string) => {
-    const key = binding.toLowerCase();
+  const toggleHotkey = parseHotkey(opts.toggleKey);
+  const panelHotkey = parseHotkey(opts.panelKey);
+
+  /** A shortcut without Ctrl, Alt or Cmd would fire while the user types. */
+  const typing = (target: EventTarget | null): boolean => {
+    if (!(target instanceof HTMLElement)) return false;
     return (
-      event.code.toLowerCase() === `key${key}` ||
-      event.key.toLowerCase() === key
+      target.isContentEditable ||
+      /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)
     );
   };
 
   const onKeydown = (event: KeyboardEvent) => {
-    if (!event.ctrlKey || !event.shiftKey) return;
+    const bindings = [
+      [toggleHotkey, () => api.toggle()],
+      [panelHotkey, () => api.togglePanel()],
+    ] as const;
 
-    if (matches(event, opts.toggleKey)) {
+    for (const [hotkey, run] of bindings) {
+      if (!matchesHotkey(event, hotkey)) continue;
+      if (!hotkey.ctrl && !hotkey.alt && !hotkey.meta && typing(event.target)) {
+        return;
+      }
       event.preventDefault();
-      api.toggle();
-    } else if (matches(event, opts.panelKey)) {
-      event.preventDefault();
-      api.togglePanel();
+      run();
+      return;
     }
   };
 
@@ -210,6 +210,8 @@ export function createOverlay(options: OverlayOptions = {}): LayoutOverlay {
     getActiveBreakpoint: () =>
       resolveBreakpoint(state.breakpoints, window.innerWidth),
     exportConfig: () => exportConfig(state.breakpoints),
+    exportCss: () => exportCss(state.breakpoints),
+    exportTailwind: () => exportTailwind(state.breakpoints),
 
     subscribe(listener) {
       listeners.add(listener);
@@ -223,6 +225,11 @@ export function createOverlay(options: OverlayOptions = {}): LayoutOverlay {
       scheme?.removeEventListener("change", onScheme);
       panel?.destroy();
       listeners.clear();
+      if (opts.cssVars) {
+        for (const name of docVars) {
+          document.documentElement.style.removeProperty(`--ll-${name}`);
+        }
+      }
       host.remove();
     },
   };
@@ -230,6 +237,10 @@ export function createOverlay(options: OverlayOptions = {}): LayoutOverlay {
   const panel = opts.panel
     ? createPanel(shadow, {
         ...api,
+        hints: {
+          toggle: formatHotkey(toggleHotkey),
+          panel: formatHotkey(panelHotkey),
+        },
         reset() {
           clearState(opts.storageKey);
           api.update({

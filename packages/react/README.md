@@ -26,6 +26,12 @@ export function App() {
 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> shows or hides the grid.
 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> hides the settings panel outright, or brings it back. The panel's own button just folds it.
 
+Both shortcuts are rebindable to any combination:
+
+```tsx
+<LayoutGrid toggleKey="alt+g" panelKey="alt+p" />
+```
+
 ## Next.js (App Router)
 
 The package already carries the `"use client"` directive, so a server component renders it as is.
@@ -85,8 +91,9 @@ Every colour can be replaced on top of the theme. Anything you leave out keeps t
 | `baseline` | `8` | Vertical rhythm in px, or `false`. |
 | `color` | `"#ff3b6b"` | Grid colour. |
 | `opacity` | `0.12` | Column opacity. |
-| `toggleKey` | `"g"` | Toggle key, with Ctrl + Shift. |
-| `panelKey` | `"p"` | Panel hide key, with Ctrl + Shift. |
+| `toggleKey` | `"ctrl+shift+g"` | Grid shortcut, any combo: `"alt+g"`, `"cmd+shift+g"`... |
+| `panelKey` | `"ctrl+shift+p"` | Panel hide shortcut, same format. |
+| `cssVars` | `false` | Mirror the active grid as `--ll-*` variables on `<html>`. |
 | `persist` | `true` | Remember tweaks in `localStorage`. |
 | `storageKey` | `"layout-lib:overlay"` | Storage key. |
 | `zIndex` | `2147483000` | Above everything, by default. |
@@ -114,6 +121,24 @@ export const breakpoints: Breakpoint[] = [
 
 A breakpoint applies from its `minWidth` upwards, and `maxWidth: null` keeps the grid fluid. Panel tweaks are remembered in the browser, but the code wins: edit that file and the stored settings are dropped.
 
+## The same grid in your CSS
+
+With `cssVars`, the active grid is mirrored as `--ll-columns`, `--ll-gutter`, `--ll-margin` and `--ll-max-width` on `<html>`, live: drag a slider and any CSS reading them follows.
+
+```tsx
+<LayoutGrid cssVars />
+```
+
+```css
+.cards {
+  display: grid;
+  grid-template-columns: repeat(var(--ll-columns), minmax(0, 1fr));
+  gap: var(--ll-gutter);
+}
+```
+
+Once the config is frozen, the panel's `css` button (or `overlay.exportCss()`) writes the same variables as static CSS to paste into your global stylesheet, and `overlay.exportTailwind()` generates a Tailwind config fragment that reads them.
+
 ## Driving it from your code
 
 ```tsx
@@ -124,6 +149,7 @@ const overlay = useLayoutOverlay({ panel: false });
 overlay?.toggle();
 overlay?.updateActiveGrid({ columns: 6 }); // only the current breakpoint
 overlay?.exportConfig(); // the TypeScript file, as a string
+overlay?.exportCss(); // the CSS variables, as a string
 ```
 
 ## In production
