@@ -55,10 +55,19 @@ export interface OverlayOptions {
   /** Override any panel colour, on top of the theme. */
   palette?: Partial<PanelPalette>;
   zIndex?: number;
-  /** Key that toggles the overlay, pressed with Ctrl+Shift. */
+  /**
+   * Shortcut that toggles the overlay, e.g. `"ctrl+shift+g"`, `"alt+g"` or
+   * `"cmd+shift+g"`. A bare key (`"g"`) keeps the historic Ctrl+Shift pairing.
+   */
   toggleKey?: string;
-  /** Key that hides or brings back the settings panel, pressed with Ctrl+Shift. */
+  /** Shortcut that hides or brings back the settings panel. Same format. */
   panelKey?: string;
+  /**
+   * Mirror the active grid as `--ll-columns`, `--ll-gutter`, `--ll-margin`
+   * and `--ll-max-width` on `<html>`, so your own CSS reads the exact values
+   * the overlay draws, live.
+   */
+  cssVars?: boolean;
   /** Render the floating settings panel at all. */
   panel?: boolean;
   /** Start with the panel unfolded. */
@@ -100,6 +109,10 @@ export interface LayoutOverlay {
   getActiveBreakpoint(): Breakpoint;
   /** Serialize the current breakpoints as pasteable TypeScript. */
   exportConfig(): string;
+  /** Serialize the current breakpoints as CSS custom properties, one media query per breakpoint. */
+  exportCss(): string;
+  /** Serialize the current breakpoints as a Tailwind config fragment that reads the exported CSS variables. */
+  exportTailwind(): string;
   subscribe(listener: (state: OverlayState) => void): () => void;
   destroy(): void;
 }

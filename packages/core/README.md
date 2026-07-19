@@ -24,6 +24,8 @@ overlay.destroy();
 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> shows or hides the grid.
 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> hides the settings panel outright, or brings it back. The panel's own button just folds it.
 
+Both shortcuts are rebindable to any combination: `createOverlay({ toggleKey: "alt+g" })`.
+
 The overlay is rendered inside a shadow root with `pointer-events: none`, so it touches neither your DOM nor your CSS. Called without a `document` (server rendering), `createOverlay` returns an inert instance rather than throwing.
 
 ## Theming the panel
@@ -57,8 +59,9 @@ createOverlay({
 | `baseline` | `8` | Vertical rhythm in px, or `false`. |
 | `color` | `"#ff3b6b"` | Grid colour. |
 | `opacity` | `0.12` | Column opacity. |
-| `toggleKey` | `"g"` | Toggle key, with Ctrl + Shift. |
-| `panelKey` | `"p"` | Panel hide key, with Ctrl + Shift. |
+| `toggleKey` | `"ctrl+shift+g"` | Grid shortcut, any combo: `"alt+g"`, `"cmd+shift+g"`... |
+| `panelKey` | `"ctrl+shift+p"` | Panel hide shortcut, same format. |
+| `cssVars` | `false` | Mirror the active grid as `--ll-*` variables on `<html>`. |
 | `persist` | `true` | Remember tweaks in `localStorage`. |
 | `storageKey` | `"layout-lib:overlay"` | Storage key. |
 | `zIndex` | `2147483000` | Above everything, by default. |
@@ -66,9 +69,22 @@ createOverlay({
 
 ## API
 
-`show`, `hide`, `toggle`, `togglePanel`, `update`, `updateActiveGrid`, `getState`, `getActiveBreakpoint`, `exportConfig`, `subscribe`, `destroy`.
+`show`, `hide`, `toggle`, `togglePanel`, `update`, `updateActiveGrid`, `getState`, `getActiveBreakpoint`, `exportConfig`, `exportCss`, `exportTailwind`, `subscribe`, `destroy`.
 
 Panel tweaks are remembered in the browser, but the code wins: change your `breakpoints` and the stored settings are dropped automatically.
+
+## The same grid in your CSS
+
+With `cssVars: true`, the active grid is mirrored as `--ll-columns`, `--ll-gutter`, `--ll-margin` and `--ll-max-width` on `<html>`, live. `exportCss()` writes the same variables as static CSS, one media query per breakpoint, and `exportTailwind()` generates a Tailwind config fragment that reads them.
+
+All three generators are also plain exports, handy in a build script:
+
+```ts
+import { exportCss, exportTailwind } from "@layout-lib/core";
+import { breakpoints } from "./layout.config";
+
+writeFileSync("src/grid.css", exportCss(breakpoints));
+```
 
 ## Breakpoints
 

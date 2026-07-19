@@ -134,7 +134,8 @@ export const overlayStyles =  `
 
   .actions { display: flex; gap: 6px; margin-top: 10px; }
   button {
-    flex: 1;
+    flex: auto;
+    white-space: nowrap;
     padding: 6px 8px;
     border-radius: 6px;
     border: 1px solid var(--ll-line);
@@ -146,12 +147,17 @@ export const overlayStyles =  `
   }
   button:hover { border-color: var(--ll-accent); }
   .hint {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 8px;
+    display: grid;
+    gap: 3px;
+    margin-top: 10px;
     color: var(--ll-muted);
     font-size: 10px;
+  }
+  .hint span {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    white-space: nowrap;
   }
   .hint b { font-weight: 600; color: var(--ll-text); }
 `;

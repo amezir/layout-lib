@@ -76,7 +76,12 @@ const previews = [
 const FRAME_HEIGHT = 420;
 
 function Showcase() {
-  const [tab, setTab] = useState(2);
+  const [tab, setTab] = useState(() => {
+    const width = window.innerWidth;
+    if (width < 768) return 0;
+    if (width < 1280) return 1;
+    return 2;
+  });
   const bp = defaultBreakpoints[tab]!;
   const { columns, gutter, margin } = bp.grid;
   const width = previews[tab]!.width;
@@ -139,16 +144,48 @@ function Showcase() {
           </div>
 
           <div className="frame-page">
-            <div className="fake-bar">
-              <span className="fake-logo" />
-              <span className="fake-nav" />
+            <div className="site-bar">
+              <span className="site-logo">
+                atelier<em>*</em>
+              </span>
+              <nav className="site-nav">
+                <span>Work</span>
+                <span>Studio</span>
+                <span>Journal</span>
+              </nav>
+              <span className="site-cta">Start a project</span>
+              <span className="site-burger">
+                <i />
+                <i />
+                <i />
+              </span>
             </div>
-            <span className="fake-title" />
-            <span className="fake-text" />
-            <div className="fake-cards">
-              <span />
-              <span />
-              <span />
+
+            <h3 className="site-title">Brands built on a grid that holds.</h3>
+            <p className="site-lead">
+              Identity, web and motion for teams that sweat the last pixel.
+              Twelve columns, no guesswork.
+            </p>
+
+            <div className="site-cards">
+              <figure>
+                <span className="site-img a" />
+                <figcaption>
+                  Nora Studio <small>Identity · 2026</small>
+                </figcaption>
+              </figure>
+              <figure>
+                <span className="site-img b" />
+                <figcaption>
+                  Field Notes <small>Editorial · 2025</small>
+                </figcaption>
+              </figure>
+              <figure>
+                <span className="site-img c" />
+                <figcaption>
+                  Loam Coffee <small>Packaging · 2025</small>
+                </figcaption>
+              </figure>
             </div>
           </div>
 
@@ -207,7 +244,7 @@ export function App() {
       <main>
         <section className="hero">
           <span className="badge">
-            ★ Zero dependencies · 11.5 kB · 0 bytes in production
+            ★ Zero dependencies · 6 kB gzip · 0 bytes in production
           </span>
 
           <h1>
@@ -387,8 +424,10 @@ export function App() {
             <div className="block-head">
               <h2>Shortcuts</h2>
               <p>
-                Both are rebindable, through the <code>toggleKey</code> and{" "}
-                <code>panelKey</code> options.
+                Both are rebindable to any combination, through the{" "}
+                <code>toggleKey</code> and <code>panelKey</code> options:{" "}
+                <code>"alt+g"</code>, <code>"cmd+shift+g"</code>, whatever your
+                hands prefer.
               </p>
             </div>
             <div className="block-body">
@@ -412,6 +451,7 @@ export function App() {
                   </span>
                 </div>
               </div>
+              <Code>{`<LayoutGrid toggleKey="alt+g" panelKey="alt+p" />`}</Code>
             </div>
           </section>
         </div>
